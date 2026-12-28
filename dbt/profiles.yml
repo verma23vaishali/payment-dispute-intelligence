@@ -1,0 +1,7 @@
+disputes:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DISPUTES_WAREHOUSE', '../data/warehouse.duckdb') }}"
+      threads: 2

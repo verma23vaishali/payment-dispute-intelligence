@@ -1,0 +1,10 @@
+name: disputes
+version: "1.0"
+profile: disputes
+model-paths: [models]
+test-paths: [tests]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  disputes:
+    +materialized: table
