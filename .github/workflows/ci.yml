@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -e ".[app,dev]"
+      - run: ruff check .
+      - name: Run the full pipeline on synthetic data
+        run: disputes all --sample
+      - run: pytest -v
+
+  airflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "apache-airflow==2.10.5" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"
+      - name: Load the DAG
+        run: |
+          airflow db migrate
+          python - <<'PY'
+          from airflow.models import DagBag
+          bag = DagBag("dags", include_examples=False)
+          assert not bag.import_errors, bag.import_errors
+          assert len(bag.dags["payment_disputes"].tasks) == 7
+          PY
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t disputes .
+      - run: docker run --rm disputes disputes all --sample
