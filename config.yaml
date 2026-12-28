@@ -1,0 +1,25 @@
+# Which CFPB archive files to load (names from the CFPB reading room page).
+source:
+  base_url: https://files.consumerfinance.gov/f/documents/
+  files:
+    - CCDB_Export_16_March_2026.zip
+    - CCDB_Export_17_April_2026.zip
+    - CCDB_Export_18_May_2026.zip
+    - CCDB_Export_19_June_2026.zip
+    - CCDB_Export_20_July_2026.zip
+
+# Payment products only. Credit reporting would otherwise drown out everything else.
+products:
+  - Credit card
+  - Prepaid card
+  - Money transfer, virtual currency, or money service
+
+model:
+  min_examples_per_issue: 100   # rarer issues are left out of the classifier
+  min_words: 10                 # shorter complaints carry too little text to classify
+  seed: 42
+
+search:
+  top_k: 5
+  min_similarity: 0.35          # below this, the app says it has no good evidence
+  eval_queries: 500
