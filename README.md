@@ -8,7 +8,22 @@ An end-to-end data and AI project on real U.S. payment complaints. It cleans and
 
 ## Results
 
-The first full run on real data is in progress. Measured results will be added here.
+Measured on official CFPB data for March to July 2026 ([full run](https://github.com/verma23vaishali/payment-dispute-intelligence/actions/runs/52404440446), [detailed results](docs/results.md)).
+
+| Measure | Result |
+|---|---|
+| Rows processed | 3,146,008 |
+| Payment complaints modeled | 58,999 from 563 companies |
+| Distinct complaint texts indexed | 22,501 |
+| Issue classifier, 22 issues | 59.2% accuracy, vs. 22.7% for always guessing the most common issue |
+| Search, 20 written questions | 64% of top-5 results have the right issue, vs. 9% for a random guess |
+| Search, 20 written questions | 95% have at least one right result in the top 5 |
+
+**What the results show**
+
+- The simpler TF-IDF classifier beat the embedding one on validation data (0.48 vs. 0.41 macro F1), so the pipeline chose it.
+- The classifier is strong on purchase disputes (0.81 F1) and weak on vague or overlapping issues such as "Other service problem" (0.14 F1).
+- Hybrid search scored only slightly higher than keyword or vector search alone. With 20 questions, that gap is too small to call a clear win.
 
 ## How it works
 
@@ -66,7 +81,8 @@ Or use Docker: `docker build -t disputes . && docker run -p 8501:8501 disputes`
 ## Limits
 
 - Complaints are consumers' own accounts. They are **not verified**, and they are not a representative sample of all customers.
-- Only complaints with a published story are included, so company counts here are **not total complaint counts**.
+- Many complaints have no published text. The trend tables count every payment complaint, but the classifier and search use only those with text.
+- No payment complaint in this run failed a quality rule. The rules are proven by tests that plant bad rows.
 - The issue label is chosen by the consumer and is sometimes wrong, which limits how accurate any classifier can look.
 - Search quality is measured by matching issues. That is a useful signal, but not proof that every answer is correct. LLM summaries have not been evaluated.
 - The Airflow DAG is checked for errors in CI but is not deployed anywhere.
