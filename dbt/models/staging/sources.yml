@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: silver
+    config:
+      meta:
+        external_location: "read_parquet('{{ env_var('DISPUTES_SILVER', '../data/silver') }}/*/*.parquet', hive_partitioning=false)"
+    tables:
+      - name: complaints
+        description: Cleaned complaints written by the PySpark step.
